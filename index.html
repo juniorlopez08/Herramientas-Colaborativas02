@@ -1,0 +1,192 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herramientas Colaborativas â€” MisiÃ³n Estanque</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="pond-bg" aria-hidden="true"><div class="ripples"></div></div>
+<canvas id="particles"></canvas>
+<canvas id="confetti"></canvas>
+<div id="toast" class="toast" role="status"></div>
+
+<!-- INICIO: ELEGIR USUARIO -->
+<section id="welcome" class="screen on">
+  <div class="home-wrap glass">
+    <div class="frog-hero">🏫</div>
+    <h1 class="login-title">Herramientas Colaborativas</h1>
+    <p class="login-sub">Selecciona cómo deseas entrar</p>
+    <p class="login-sub" style="margin-top:.35rem;font-weight:700;color:var(--barra);">La maestra Norobi MuÃ±oz</p>
+    <div class="role-cards">
+      <button type="button" class="role-card" id="btn-role-student">
+        <span class="role-icon">🎓</span>
+        <span class="role-title">Estudiante</span>
+        <span class="role-desc">Jugar, clasificar herramientas y obtener tu calificaciÃ³n</span>
+      </button>
+      <button type="button" class="role-card role-maestro" id="btn-role-teacher">
+        <span class="role-icon">👩‍🏫</span>
+        <span class="role-title">Maestra</span>
+        <span class="role-desc">Ver resultados y calificaciones de todos los estudiantes</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- LOGIN ESTUDIANTE -->
+<section id="student-login" class="screen">
+  <div class="login-panel glass">
+    <button type="button" class="btn-back" id="back-from-student">← Volver</button>
+    <div class="frog-hero">🎓</div>
+    <h1 class="login-title">Acceso Estudiante</h1>
+    <p class="login-sub"><strong id="login-att">7</strong> vidas Â· CalificaciÃ³n base 100 puntos</p>
+    <form id="form-login">
+      <div class="field"><label>Nombre completo</label><input id="inp-name" placeholder="Ej: MarÃ­a GarcÃ­a" required></div>
+      <div class="field"><label>Curso</label><input id="inp-course" placeholder="Ej: 3Â° Secundaria" required></div>
+      <div class="field"><label>NÃºmero de lista</label><input id="inp-list" type="number" min="1" max="999" placeholder="15" required></div>
+      <p class="err" id="login-err">Completa todos los campos.</p>
+      <button type="submit" class="btn-game">INICIAR ACTIVIDAD</button>
+    </form>
+  </div>
+</section>
+
+<!-- LOGIN MAESTRO -->
+<section id="teacher-login" class="screen">
+  <div class="login-panel glass">
+    <button type="button" class="btn-back" id="back-from-teacher">← Volver</button>
+    <div class="frog-hero">👩‍🏫</div>
+    <h1 class="login-title">Acceso Maestra</h1>
+    <p class="login-sub">Ingresa el cÃ³digo para ver los resultados de los estudiantes</p>
+    <form id="form-teacher-login">
+      <div class="field"><label>CÃ³digo de acceso</label>
+        <input type="password" id="teacher-pin-main" placeholder="CÃ³digo del maestro" required autocomplete="off"></div>
+      <p class="err" id="teacher-login-err">CÃ³digo incorrecto. Intenta de nuevo.</p>
+      <button type="submit" class="btn-game">ENTRAR AL PANEL</button>
+    </form>
+  </div>
+</section>
+
+<!-- PANEL MAESTRO (pantalla completa) -->
+<section id="teacher-dashboard" class="screen">
+  <div class="teacher-page">
+    <div class="teacher-topbar">
+      <h2>👩‍🏫 Panel de la maestra Norobi Muñoz — Resultados de estudiantes</h2>
+      <button type="button" class="btn-back" id="tp-back-home" style="margin:0;background:rgba(255,255,255,.2);color:#fff">← Inicio</button>
+    </div>
+    <div class="dash">
+      <div class="dash-c glass"><div class="dash-v" id="d-total">0</div><div class="dash-l">Total registros</div></div>
+      <div class="dash-c glass"><div class="dash-v" id="d-avg">0</div><div class="dash-l">Promedio /100</div></div>
+      <div class="dash-c glass"><div class="dash-v" id="d-best">0</div><div class="dash-l">Mejor calificaciÃ³n</div></div>
+      <div class="dash-c glass"><div class="dash-v" id="d-tavg">0:00</div><div class="dash-l">Tiempo promedio</div></div>
+    </div>
+    <div class="tp-tools">
+      <input type="search" id="tp-search" placeholder="ðŸ” Buscar por nombre...">
+      <select id="tp-filter"><option value="">Todos los cursos</option></select>
+      <button type="button" class="btn-sm btn-sec" id="tp-sort">ðŸ† Mejor calificaciÃ³n</button>
+    </div>
+    <div class="tp-actions">
+      <button type="button" class="btn-sm btn-ok" id="tp-csv">ðŸ“Š Exportar CSV</button>
+      <button type="button" class="btn-sm btn-no" id="tp-del">ðŸ—‘ Eliminar seleccionados</button>
+      <button type="button" class="btn-sm btn-no" id="tp-reset">â†º Reiniciar historial</button>
+    </div>
+    <div class="tbl-wrap glass">
+      <table>
+        <thead><tr>
+          <th><input type="checkbox" id="tp-all" title="Seleccionar todos"></th>
+          <th data-s="nombre">Estudiante</th>
+          <th data-s="curso">Curso</th>
+          <th data-s="lista">Lista</th>
+          <th data-s="puntuacion">CalificaciÃ³n</th>
+          <th data-s="nivel">Nivel</th>
+          <th data-s="aciertos">Aciertos</th>
+          <th data-s="fallos">Fallos</th>
+          <th data-s="completado">CompletÃ³</th>
+          <th data-s="tiempo">Tiempo</th>
+          <th data-s="fecha">Fecha y hora</th>
+        </tr></thead>
+        <tbody id="tp-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- JUEGO -->
+<section id="game" class="screen">
+  <header class="topbar">
+    <div class="top-side">
+      <span class="top-lbl">VIDAS</span>
+      <span class="heart-ico">â¤</span>
+      <span id="hud-att">7</span>
+    </div>
+    <h1 class="pond-title">Herramientas Colaborativas</h1>
+    <div class="top-side right">
+      <span class="top-lbl">CALIFICACIÃ“N</span>
+      <span id="hud-pts">0</span><span class="top-de">/100</span>
+    </div>
+  </header>
+
+  <div class="mission-card">
+    <div class="mission-top">
+      <span id="mission-prog">0 / 15</span>
+      <span id="hud-name-sm">â€”</span>
+    </div>
+    <p class="mission-q">Â¿A quÃ© categorÃ­a pertenece cada herramienta? ArrÃ¡strala al nenÃºfar correcto.</p>
+    <div class="hud-bar-track"><div id="bar-fill"></div></div>
+    <div class="chips-tray-label">Herramientas disponibles</div>
+    <div id="chip-pool" data-zone="pool"></div>
+  </div>
+
+  <div class="pond-field">
+    <div class="lily-grid" id="islands"></div>
+    <div class="frog-mascot" aria-hidden="true">
+      <div class="frog-eye l"></div>
+      <div class="frog-eye r"></div>
+      <div class="frog-pack"></div>
+      <div class="frog-body"></div>
+    </div>
+  </div>
+
+  <footer class="pond-footer">
+    <div class="footer-left">
+      <div class="ring-timer" title="Vidas restantes">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="22"/>
+          <circle class="ring-fg" id="ring-fg" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="0"/>
+        </svg>
+        <span class="ring-num" id="ring-att">20</span>
+      </div>
+      <div class="time-pill" id="hud-time">00:00:00</div>
+    </div>
+    <div class="footer-btns">
+      <button class="icon-btn" id="btn-exit" title="Salir">â»</button>
+      <button class="icon-btn" id="btn-fs" title="Pantalla completa">â›¶</button>
+    </div>
+  </footer>
+</section>
+
+<!-- VICTORIA -->
+<section id="victory" class="screen">
+  <div class="victory-box glass">
+    <div class="victory-emoji" id="v-emoji">ðŸ†</div>
+    <h2 class="victory-h" id="v-title">Â¡EXCELENTE TRABAJO!</h2>
+    <p id="v-msg" style="opacity:.85;margin:-1rem 0 1.2rem;font-size:.95rem"></p>
+    <div class="v-stats">
+      <div class="v-item"><div class="v-lbl">Estudiante</div><div class="v-val" id="v-name">â€”</div></div>
+      <div class="v-item"><div class="v-lbl">Curso</div><div class="v-val" id="v-course">â€”</div></div>
+      <div class="v-item"><div class="v-lbl">Lista</div><div class="v-val" id="v-list">â€”</div></div>
+      <div class="v-item"><div class="v-lbl">Tiempo</div><div class="v-val" id="v-time">â€”</div></div>
+      <div class="v-item wide"><div class="v-lbl">CalificaciÃ³n final</div><div class="v-val calif-grande" id="v-pts">â€” de 100</div></div>
+      <div class="v-item"><div class="v-lbl">Aciertos</div><div class="v-val" id="v-hits">â€”</div></div>
+      <div class="v-item wide"><div class="v-lbl">Nivel logrado</div><span class="level-pill" id="v-level">â€”</span></div>
+    </div>
+    <button class="btn-game" id="btn-replay">Jugar otra vez</button>
+  </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+
